@@ -10,7 +10,7 @@
   <style>.workspace{overflow:scroll!important;scrollbar-color:#415673 #0a111c;scrollbar-width:auto}#canvas{min-width:100%;min-height:100%;flex:none}.rotation-stem{stroke:#ffb454;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}.rotation-handle{fill:#101a29;stroke:#ffb454;stroke-width:2;cursor:crosshair}.aperture-edge{stroke:#6d819b;stroke-width:1;stroke-dasharray:2 2;pointer-events:none}.warning-text{fill:#ffb454;font-size:10px;text-anchor:middle;pointer-events:none}.beam-envelope{opacity:.13;pointer-events:none}.beam-envelope.clipped{opacity:.25;stroke:#ffb454;stroke-width:.7;stroke-dasharray:3 2}.selection-box{fill:#4fd1c51c;stroke:#4fd1c5;stroke-width:1.3;stroke-dasharray:5 3;pointer-events:none}.multi-selected{fill:none;stroke:#ffb454;stroke-width:2;pointer-events:none}.focus-marker{fill:#07101b;stroke:#fff;stroke-width:1.6}.focus-marker.virtual{stroke:#ffb454;stroke-dasharray:2 2}.focus-label{fill:#dce8f7;font-size:9px;text-anchor:middle;pointer-events:none}.delay-diagram path{fill:none;stroke:#8ee9df;stroke-width:2;stroke-linecap:round;pointer-events:none}.scan-chart{display:block;width:100%;height:84px;margin-top:6px}.scan-chart path{stroke:#33445c;fill:none}.scan-chart polyline{stroke:#4fd1c5;stroke-width:2;fill:none}</style>
   <link rel="stylesheet" href="three.css" />
   <link rel="stylesheet" href="light.css" /><link rel="stylesheet" href="experiment.css" />
-  <link rel="stylesheet" href="lablog.css" /><link rel="stylesheet" href="data-workbench.css" /><link rel="stylesheet" href="record.css" />
+  <link rel="stylesheet" href="lablog.css" /><link rel="stylesheet" href="data-workbench.css" />
 <link rel="stylesheet" href="catalog.css">
   <link rel="stylesheet" href="polarization.css">
 </head>
@@ -117,38 +117,18 @@
   </section>
 
   <section id="labLogPanel" hidden aria-label="实验数据与日志">
-    <header class="log-head"><strong>实验数据与日志</strong><div><button id="logFolder">全部实验 → 选择文件夹</button> <button id="logArchive">全部实验 ZIP</button> <button id="logNotion">全部实验 → 一篇 Notion 笔记</button> <button id="logExport">导出日志 HTML</button> <button id="logClose">关闭</button></div></header>
+    <header class="log-head"><strong>实验数据与日志</strong><div><button id="logMarkdown" class="primary">导出为 Markdown 笔记</button> <button id="logClose">关闭</button></div></header>
     <p id="logStatus" role="status" aria-live="polite"></p><div class="log-content"><section>
       <div id="logSheets" class="experiment-tabs" role="tablist" aria-label="实验记录 Sheets"></div><h3>实验记录</h3><div class="log-grid">
-      <label>标题<input id="log_title"></label><label>日期<input id="log_date" type="date"></label>
-      <label>记录人<input id="log_author"></label><label>数据性质<select id="logKind"><option>实测数据（用户声明）</option><option>模拟数据</option><option>合成演示数据</option><option>未声明</option></select></label>
-      <label class="log-wide">实验目的<textarea id="log_purpose" rows="3"></textarea></label>
-      <label class="log-wide">仪器与采集设置<textarea id="log_settings" rows="3" placeholder="例如：积分时间、增益、样品、环境条件"></textarea></label>
-      <label class="log-wide">观察与后续计划<textarea id="log_notes" rows="4"></textarea></label></div>
-      <p class="log-note">日志仅包含实验目的与设置、当前模拟光路、预设动作和导入数据与曲线。录制动作会标为“仅模拟器流程，非硬件执行记录”。导出后可在浏览器中打印成 PDF。</p>
-      <details><summary>照片重建来源与待确认参数</summary><pre id="logPhoto"></pre></details>
-    </section><section><h3>数据分析</h3><p>导入横向或纵向 TXT，编辑数据名称和单元格，再选择折线图、散点图或极坐标图，设置公式拟合。</p><button id="logWorkbenchBtn">打开数据表与绘图</button><p id="logDataSummary"></p><div id="logAnalysisPreview"></div><p class="log-note">不再限制 100 列。按总数据量限制为 10 MB / 200,000 单元格；表格分页显示。两三行横向数据可一键转置。</p></section>
-    <section><h3>PBS 反射端极值角度</h3><p>记录偏振片固定角度，以及半波片使反射光最强、最弱的两个角度；保存后这两个刻度会校准同一光路中半波片到 PBS 的反射与透射比例。</p><button id="logPolarizationBtn">设置极值角度</button></section>
-    <section id="logProgram"><h3>模拟器录制动作</h3><button id="recordActionBtn">● 返回光路，录制扫描动作</button><p class="log-note">选择器件 → 设置位移或旋转轴 → 起点、步长、终点 → 可选同步联动。程序框依次执行，可上移、下移或删除。模拟运行不代表真实实验已经执行。</p></section>
-    <section id="logLegacyData" hidden><h3>导入 TXT / CSV / TSV</h3>
-      <div class="log-actions"><input id="logFile" type="file" accept=".txt,.csv,.tsv"><button id="logExample">合成数据示例</button><button id="logClear">移除数据</button></div>
-      <p id="logFilename"></p><div class="log-grid">
-      <label>文件编码<select id="logEncoding"><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label>
-      <label>分隔符<select id="logDelimiter"><option value="auto">自动识别</option><option value="comma">逗号</option><option value="tab">Tab</option><option value="semicolon">分号</option><option value="space">空白</option></select></label>
-      <label>跳过开头行数<input id="logSkip" type="number" value="0" min="0" step="1"></label>
-      <label><span><input id="logHeader" type="checkbox" checked> 首行为表头</span><span><input id="logDecimal" type="checkbox"> 逗号作小数点</span></label>
-      <label>X 列<select id="logX"></select></label><label>Y 列<select id="logY"></select></label>
-      <label>X 乘数<input id="logXScale" type="number" value="1" step="any"></label><label>Y 乘数<input id="logYScale" type="number" value="1" step="any"></label>
-      <label>X 名称与单位<input id="logXLabel" value="X"></label><label>Y 名称与单位<input id="logYLabel" value="Y"></label></div>
-      <div class="log-actions"><button id="logSaveMap">保存列映射</button><label>读取列映射<input id="logLoadMap" type="file" accept=".json"></label></div>
-      <div id="logPreview"></div><div id="logChart"></div>
-      <p class="log-note">最多 10 MB、200,000 单元格。空值和非数值不会当成零；被排除的行会保留在日志中。原始数据随设计 JSON 保存。</p>
-    </section></div>
+      <label>标题<input id="log_title"></label><label>日期<input id="log_date" type="date"></label></div>
+      <p class="log-note">只保留标题、日期与数据分析。导出的 Markdown 笔记包含标题、日期、光路图和数据分析图。</p>
+    </section><section><h3>数据分析</h3><p>在数据表中导入或粘贴数据，编辑数据名称和单元格，再选择折线图、散点图或极坐标图，设置公式拟合。</p><button id="logWorkbenchBtn">打开数据表与绘图</button><p id="logDataSummary"></p><div id="logAnalysisPreview"></div><p class="log-note">按总数据量限制为 10 MB / 200,000 单元格；表格分页显示。两三行横向数据可一键转置。</p></section></div>
   </section>
   <script src="components.js"></script>
   <script src="catalog-core.js"></script><script src="catalog-data.js"></script><script src="engine3d.js"></script>
   <script src="view3d.js"></script>
   <script src="sheets.js"></script><script src="app8.js"></script><script src="experiment.js"></script><script src="experiment-ui.js"></script>
-  <script src="data-workbench.js"></script><script src="polarization-records.js"></script><script src="lablog.js"></script><script src="notion-export.js"></script><script src="experiment-archive.js"></script><script src="lablog-ui.js"></script><script src="data-workbench-ui.js"></script><script src="record-ui.js"></script><script src="component-packs.js"></script><script src="catalog-ui.js"></script><script src="polarization-ui.js"></script>
+  <script src="data-workbench.js"></script><script src="polarization-records.js"></script><script src="lablog.js"></script><script src="lablog-ui.js"></script>
+  <script src="data-workbench-ui.js"></script><script src="component-packs.js"></script><script src="catalog-ui.js"></script><script src="polarization-ui.js"></script>
 </body>
 </html>

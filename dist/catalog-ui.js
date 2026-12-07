@@ -13,11 +13,5 @@ function generic(){
  $('catalogDetail').innerHTML='<h3>'+esc(defs[type].name)+'</h3><p>选择左侧已收录的厂商型号，或添加通用器件后自行设置参数。</p><button id="genericAdd" class="primary">＋ 添加通用'+esc(defs[type].name)+'</button>';
  $('genericAdd').onclick=()=>{if(window.experimentLocked)return;app.addComponent(type);panel.close()};
 }
-let materialPanel;
-function material(){
- if(window.experimentLocked)return;
- if(!materialPanel){materialPanel=document.createElement('dialog');materialPanel.id='materialPanel';materialPanel.setAttribute('aria-label','添加材料');materialPanel.innerHTML='<h2>添加材料</h2><form id="materialForm"><label>材料名称<input id="materialName" maxlength="100" required placeholder="例如：石英样品"></label><label>光学行为<select id="materialMode"><option value="transmit">透射</option><option value="reflect">反射</option><option value="both">都有</option></select></label><p>添加后可在右侧调整透过率、反射率和材料参数。</p><button type="button" id="materialCancel">取消</button> <button type="submit" class="primary">＋ 放入光路</button></form>';document.body.append(materialPanel);materialPanel.addEventListener('keydown',e=>e.stopPropagation());$('materialCancel').onclick=()=>materialPanel.close();$('materialForm').onsubmit=e=>{e.preventDefault();if(window.experimentLocked)return;const name=$('materialName').value.trim();if(!name){$('materialName').focus();return;}const mode=$('materialMode').value;app.addComponent('material',{name,params:{interaction:mode,transmission:mode==='both'?50:mode==='reflect'?0:90,reflectivity:mode==='both'?50:mode==='reflect'?90:10}});materialPanel.close()};}
- $('materialName').value='材料';$('materialMode').value='transmit';materialPanel.showModal();$('materialName').focus();$('materialName').select();
-}
-window.ComponentPicker={open:type=>type==='material'?material():open(type)};
+window.ComponentPicker={open};
 })();

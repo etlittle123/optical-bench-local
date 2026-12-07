@@ -586,14 +586,20 @@ window.OPTICAL_CATALOG = {
       "vendor": "Edmund Optics",
       "sku": "11-166",
       "name": "800 nm I 类 BBO 倍频晶体",
-      "baseType": "bbo",
+      "baseType": "material",
       "params": {
+        "nonlinear": "shg",
         "aperture": 10,
-        "thickness": 0.5
+        "thickness": 0.5,
+        "transmission": 95,
+        "phaseMatchAngle": 29.2
       },
       "basis": {
+        "nonlinear": "原 BBO 晶体条目改为材料；启用 BBO Type-I 倍频/混频模型。",
         "aperture": "清单 10 × 10 mm 外形以内切圆近似；实际有效口径待核对。",
-        "thickness": "清单晶体厚度 0.5 mm。"
+        "thickness": "清单晶体厚度 0.5 mm。",
+        "transmission": "未收录；沿用原 BBO 模型的通用近似 95%，需核对。",
+        "phaseMatchAngle": "切割角未在清单中列出，保留通用 29.2°，需核对。"
       },
       "specs": [
         [
@@ -940,15 +946,19 @@ window.OPTICAL_CATALOG = {
       "vendor": "Thorlabs",
       "sku": "NLC08",
       "name": "光学接触 BBO 倍频晶体",
-      "baseType": "bbo",
+      "baseType": "material",
       "params": {
+        "nonlinear": "shg",
         "aperture": 5,
         "thickness": 0.03,
+        "transmission": 95,
         "phaseMatchAngle": 29.2
       },
       "basis": {
+        "nonlinear": "原 BBO 晶体条目改为材料；启用 BBO Type-I 倍频/混频模型。",
         "aperture": "清单标称参数；见清单来源及规格。",
         "thickness": "清单标称参数；见清单来源及规格。",
+        "transmission": "未收录；沿用原 BBO 模型的通用近似 95%，需核对。",
         "phaseMatchAngle": "清单标称参数；见清单来源及规格。"
       },
       "specs": [
@@ -981,15 +991,19 @@ window.OPTICAL_CATALOG = {
       "vendor": "Thorlabs",
       "sku": "NLC09",
       "name": "光学接触 BBO 倍频晶体",
-      "baseType": "bbo",
+      "baseType": "material",
       "params": {
+        "nonlinear": "shg",
         "aperture": 5,
         "thickness": 0.075,
+        "transmission": 95,
         "phaseMatchAngle": 29.2
       },
       "basis": {
+        "nonlinear": "原 BBO 晶体条目改为材料；启用 BBO Type-I 倍频/混频模型。",
         "aperture": "清单标称参数；见清单来源及规格。",
         "thickness": "清单标称参数；见清单来源及规格。",
+        "transmission": "未收录；沿用原 BBO 模型的通用近似 95%，需核对。",
         "phaseMatchAngle": "清单标称参数；见清单来源及规格。"
       },
       "specs": [
@@ -1526,6 +1540,90 @@ window.OPTICAL_CATALOG = {
       "source": "https://www.lbtek.com/product/635",
       "checked": "2026-11-19",
       "notes": "用户指定追加，来源为官网系列说明及型号表。截止边缘采用阶跃近似；详细通带、阻带范围及实测曲线未收录，不保证所有波长均符合上述常数。3.5 mm 为型号表厚度，未将安装组件厚度直接作为光学基片厚度；未映射的厚度、折射率与 GDD 使用通用默认值，需核对。",
+      "ranges": []
+    },
+    {
+      "vendor": "Thorlabs",
+      "sku": "DMLP650",
+      "name": "长波通二向色镜",
+      "baseType": "dichroic",
+      "params": {
+        "dichroicType": "longpass",
+        "cutoffWavelength": 650
+      },
+      "basis": {
+        "dichroicType": "型号命名 DMLP = Longpass Dichroic Mirror（长波通二向色镜）；模拟按长波透射、短波反射。",
+        "cutoffWavelength": "官网型号标称截止（cut-on）波长 650 nm；模拟采用理想阶跃。"
+      },
+      "specs": [
+        [
+          "滤光方式",
+          "LP / 长波通"
+        ],
+        [
+          "截止波长",
+          "650 nm"
+        ]
+      ],
+      "source": "https://www.thorlabs.com/thorproduct.cfm?partnumber=DMLP650",
+      "checked": "2026-12-07",
+      "notes": "用户指定追加，来源为官网产品页与型号命名。仅收录长波通属性及截止波长；入射角、通光口径、厚度、反射/透射波段边界和镀膜曲线未离线收录，未映射参数使用通用默认值，需核对。",
+      "ranges": []
+    },
+    {
+      "vendor": "Thorlabs",
+      "sku": "DMLP760",
+      "name": "长波通二向色镜",
+      "baseType": "dichroic",
+      "params": {
+        "dichroicType": "longpass",
+        "cutoffWavelength": 760
+      },
+      "basis": {
+        "dichroicType": "型号命名 DMLP = Longpass Dichroic Mirror（长波通二向色镜）；模拟按长波透射、短波反射。",
+        "cutoffWavelength": "官网型号标称截止（cut-on）波长 760 nm；模拟采用理想阶跃。"
+      },
+      "specs": [
+        [
+          "滤光方式",
+          "LP / 长波通"
+        ],
+        [
+          "截止波长",
+          "760 nm"
+        ]
+      ],
+      "source": "https://www.thorlabs.com/thorproduct.cfm?partnumber=DMLP760",
+      "checked": "2026-12-07",
+      "notes": "用户指定追加，来源为官网产品页与型号命名。仅收录长波通属性及截止波长；入射角、通光口径、厚度、反射/透射波段边界和镀膜曲线未离线收录，未映射参数使用通用默认值，需核对。",
+      "ranges": []
+    },
+    {
+      "vendor": "LBTEK",
+      "sku": "DM10-650LP",
+      "name": "长波通二向色镜",
+      "baseType": "dichroic",
+      "params": {
+        "dichroicType": "longpass",
+        "cutoffWavelength": 650
+      },
+      "basis": {
+        "dichroicType": "官网长波通二向色镜型号表及型号后缀 LP；模拟按长波透射、短波反射。",
+        "cutoffWavelength": "型号标称截止波长 650 nm；模拟采用理想阶跃。"
+      },
+      "specs": [
+        [
+          "滤光方式",
+          "LP / 长波通"
+        ],
+        [
+          "截止波长",
+          "650 nm"
+        ]
+      ],
+      "source": "https://www.lbtek.com/product/79",
+      "checked": "2026-12-07",
+      "notes": "用户指定追加，来源为官网长波通二向色镜页面与型号命名。仅收录长波通属性及截止波长；入射角、通光口径、厚度、反射/透射波段边界和镀膜曲线未离线收录，未映射参数使用通用默认值，需核对。",
       "ranges": []
     }
   ]

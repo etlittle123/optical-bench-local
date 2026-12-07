@@ -25,5 +25,5 @@ function open(pbsId){
  }
  select('');if(pbsId){const r=records().find(r=>r.ids.pbs===pbsId);if(r)select(r.id);else $('polAngle_pbs').value=pbsId}message('');panel.showModal();
 }
-window.PolarizationRecordUI={open};$('logPolarizationBtn').onclick=()=>open();
+window.PolarizationRecordUI={open};const logBtn=$('logPolarizationBtn');if(logBtn)logBtn.onclick=()=>open();
 })();

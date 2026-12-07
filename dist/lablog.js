@@ -58,6 +58,15 @@ function describeStep(s,design){
  if(s.type==='scan'&&s.linked)text+='；联动 '+name(s.secondTarget)+' '+k(s.secondKey)+' = '+s.offset+' + '+s.ratio+' ×（主轴值 − '+s.start+'）';
  return (s.note?s.note+'；':'')+text+'；等待 '+(s.dwellMs||0)+' ms';
 }
+function note({meta={},image='',charts=[],summary='',fit=''}){
+ const inline=s=>String(s??'').replace(/[\r\n]+/g,' ').trim();
+ let md='# '+(inline(meta.title)||'实验日志')+'\n\n日期：'+(inline(meta.date)||'未填写')+'\n\n## 光路图\n\n';
+ md+=image?'![当前模拟光路]('+image+')':'未提供光路图。';
+ md+='\n\n## 数据分析\n\n'+(summary||'尚未导入数据。');
+ for(const chart of charts)if(chart?.image)md+='\n\n!['+(inline(chart.label||'数据图')||'数据图')+']('+chart.image+')';
+ if(fit)md+='\n\n'+fit;
+ return md+'\n';
+}
 function report({meta,data,workbench,polarizationAngles,design,image,traceWarnings=[]}){
  const mapped=data?map(parse(data.raw,data.parser),data.mapping):null,pts=mapped?.points||[],labels=data?[data.mapping.xLabel||'X',data.mapping.yLabel||'Y']:['X','Y'];
  const steps=design.experiment?.steps||[];
@@ -82,5 +91,5 @@ function report({meta,data,workbench,polarizationAngles,design,image,traceWarnin
  '<details><summary>完整映射数据（'+pts.length+' 点）</summary>'+table(['原始行号',...labels],pts.map(p=>[p.line,p.x,p.y]))+'</details><details><summary>原始导入文本</summary>'+pre(data.raw)+'</details>':'<p>未导入测量数据。</p>')+
  (workbench?.fitResult?'<h3>拟合结果</h3>'+pre(workbench.fitResult):'')+'</html>';
 }
-root.LabLogCore={parse,map,numeric,chart,report,describeStep,esc};if(typeof module!=='undefined')module.exports=root.LabLogCore;
+root.LabLogCore={parse,map,numeric,chart,note,report,describeStep,esc};if(typeof module!=='undefined')module.exports=root.LabLogCore;
 })(typeof window!=='undefined'?window:globalThis);

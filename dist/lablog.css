@@ -14,5 +14,6 @@
 #logPreview{overflow:auto;max-height:180px}#logPreview table{border-collapse:collapse;font-size:11px;width:100%}#logPreview th,#logPreview td{border:1px solid #d8e4eb;padding:4px 8px;white-space:nowrap}
 #logChart svg{width:100%;background:#f7fbfc;border-radius:7px;margin-top:10px}
 #logStatus{padding:10px;background:#edf7f5;border-radius:5px;color:#17605d}
-#logPhoto{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fb;padding:10px;max-height:200px;overflow:auto;font:11px/1.6 monospace}
+#logStatus:empty{display:none}
+#logAnalysisPreview svg{width:100%;height:auto;background:#f7fbfc;border-radius:7px;margin-top:10px}
 @media(max-width:850px){.log-content{grid-template-columns:1fr}#labLogPanel{inset:12px}}

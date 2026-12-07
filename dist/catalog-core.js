@@ -28,6 +28,8 @@ function summary(r){
  if(r.baseType==='lens')return (Number.isFinite(p.focalLength)&&p.focalLength!==0?(p.focalLength>0?'凸透镜':'凹透镜')+' · f = '+v(p.focalLength)+' mm':'透镜 · 焦距未收录');
  if(r.baseType==='spectralFilter')return p.filterType==='bandpass'?'BP · '+v(p.centerWavelength)+' nm · 带宽 '+v(p.bandwidth)+' nm':p.filterType==='shortpass'||p.filterType==='longpass'?(p.filterType==='shortpass'?'SP':'LP')+' · '+v(p.cutoffWavelength)+' nm':r.name;
  if(r.baseType==='nd'){const od=r.limits?.opticalDensity;return 'ND · OD '+(od?od.map(v).join('–'):v(p.opticalDensity))+' · '+(band?band+' nm':'工作波段未录入');}
+ if(r.baseType==='dichroic')return (p.dichroicType==='shortpass'?'SP':'LP')+' · '+v(p.cutoffWavelength)+' nm';
+ if(r.baseType==='material'&&p.nonlinear==='shg')return 'BBO · θ '+v(p.phaseMatchAngle)+'°';
  return r.name+(r.designWavelength?' · '+v(r.designWavelength)+' nm':band?' · '+band+' nm':'');
 }
 function search(records,{vendor='',query='',type=''}={}){const q=norm(query);return records.filter(r=>(!vendor||r.vendor===vendor)&&(!type||r.baseType===type)&&(!q||norm(r.vendor+' '+r.sku+' '+r.name+' '+summary(r)+' '+r.specs.flat().join(' ')).includes(q))).sort((a,b)=>(norm(b.sku)===q)-(norm(a.sku)===q)||a.vendor.localeCompare(b.vendor)||a.sku.localeCompare(b.sku))}

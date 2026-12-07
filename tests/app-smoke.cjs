@@ -83,10 +83,12 @@ assert.equal(els.catalogResults.children.length,4);
 els.catalogQuery.value='LA4148-AB';els.catalogQuery.oninput({type:'input'});assert.equal(els.catalogResults.children.length,1);
 els.catalogResults.children[0].click();els.catalogAdd.click();assert.ok(app.exportDesign().components.at(-1).catalog);assert.equal(els.catalogPanel.open,false);
 card('偏振片').click();assert.equal(els.catalogType.value,'polarizer');els.genericAdd.click();assert.equal(app.exportDesign().components.at(-1).type,'polarizer');
-card('材料').click();const count=app.exportDesign().components.length;els.materialCancel.click();assert.equal(app.exportDesign().components.length,count);
-card('材料').click();els.materialName.value='测试玻璃';els.materialMode.value='both';els.materialForm.onsubmit({preventDefault(){}});
-assert.equal(app.exportDesign().components.at(-1).name,'测试玻璃');assert.equal(app.exportDesign().components.at(-1).params.interaction,'both');assert.equal(els.materialPanel.open,false);
-console.log('PASS library dialogs, type filter, catalog placement, generic fallback, material cancellation and creation');
+card('材料').click();assert.equal(els.catalogType.value,'material');assert.equal(els.catalogResults.children.length,3);const count=app.exportDesign().components.length;els.catalogClose.click();assert.equal(app.exportDesign().components.length,count);
+card('材料').click();els.genericAdd.click();const mat=app.exportDesign().components.at(-1);assert.equal(mat.type,'material');assert.equal(mat.params.nonlinear,'none');assert.equal(els.catalogPanel.open,false);
+card('材料').click();els.catalogQuery.value='11-166';els.catalogQuery.oninput({type:'input'});assert.equal(els.catalogResults.children.length,1);els.catalogResults.children[0].click();els.catalogAdd.click();const bbo=app.exportDesign().components.at(-1);assert.equal(bbo.type,'material');assert.equal(bbo.params.nonlinear,'shg');assert.equal(bbo.params.phaseMatchAngle,29.2);
+let matFields=els.inspector.querySelectorAll('[data-key]');const actField=matFields.find(e=>e.dataset.key==='param.interaction');assert.ok(actField);assert.ok(!matFields.some(e=>e.dataset.key==='param.reflectionSHG'));
+actField.value='reflect';actField.onchange();matFields=els.inspector.querySelectorAll('[data-key]');assert.ok(matFields.some(e=>e.dataset.key==='param.reflectionSHG'));assert.ok(!matFields.some(e=>e.dataset.key==='param.transmission'));
+console.log('PASS library dialogs, type filter, catalog placement, material catalog, generic fallback, BBO-as-material placement and reflective SHG fields');
 
 for(const [label,sku,type]of [['偏振分束棱镜','49-871','pbs'],['沃拉斯顿棱镜','68-823','wollaston'],['光学斩波器','MC2000B','chopper']]){
  card(label).click();els.catalogResults.children[0].click();assert.ok(els.catalogDetail.innerHTML.includes(sku));assert.ok(els.catalogDetail.innerHTML.includes('报价单'));assert.ok(!els.catalogDetail.innerHTML.includes('href=""'));els.catalogAdd.click();const c=app.exportDesign().components.at(-1);assert.equal(c.type,type);assert.ok(c.catalog.documents.length);if(type==='pbs')assert.equal(c.yaw,135);
@@ -99,6 +101,13 @@ console.log('PASS document-only sources, specialized component placement, import
 card('透镜').click();els.catalogQuery.value='LA4380-AB';els.catalogQuery.oninput({type:'input'});assert.ok(els.catalogResults.children[0].innerHTML.includes('<strong>凸透镜 · f = 100.3 mm</strong><span>LA4380-AB</span>'));els.catalogClose.click();
 for(const nm of [500,600]){card('波长滤光片').click();els.catalogQuery.value=`MEFH10-${nm}sp`;els.catalogQuery.oninput({type:'input'});assert.equal(els.catalogResults.children.length,1);assert.equal(els.catalogResults.children[0].innerHTML,`<small>LBTEK</small><strong>SP · ${nm} nm</strong><span>MEFH10-${nm}SP</span>`);els.catalogResults.children[0].click();els.catalogAdd.click();assert.equal(app.exportDesign().components.at(-1).params.cutoffWavelength,nm);}
 console.log('PASS vendor/specification/model card order and both requested filters can be searched and placed');
+assert.equal(els.componentLibrary.children.filter(e=>e.innerHTML.includes('>二向色镜<')).length,1);
+card('二向色镜').click();assert.equal(els.catalogType.value,'dichroic');assert.equal(els.catalogResults.children.length,3);
+for(const child of els.catalogResults.children)assert.ok(child.innerHTML.includes('LP · '));
+els.catalogResults.children[0].click();els.catalogAdd.click();const dm=app.exportDesign().components.at(-1);
+assert.equal(dm.type,'dichroic');assert.equal(dm.params.dichroicType,'longpass');assert.equal(dm.yaw,135);
+assert.ok(els.inspector.innerHTML.includes('二向色镜类型'));
+console.log('PASS single dichroic library entry, long-pass summary labels and three vendor models');
 
 // The angle recorder needs only three angle values, never a measured power.
 Element.prototype.appendChild=Element.prototype.append;context.Date=Date;
@@ -119,10 +128,8 @@ const designWithAngles=app.exportDesign();app.importDesign(JSON.parse(JSON.strin
 console.log('PASS angle recorder input, invalid blanks, editing, persistence, no pose changes, reopening and removal');
 // Escape and the close button both return to the entry page, on every opening.
 let escapePrevented=false;els.polarizationPanel.events.cancel[0]({preventDefault(){escapePrevented=true}});assert.ok(escapePrevented);assert.equal(els.polarizationPanel.open,false);assert.equal(returnedToLog,0);assert.equal(els.labLogPanel.hidden,true);
-els.labLogPanel.hidden=false;els.logPolarizationBtn.click();assert.equal(savedLogDrafts,1);els.polAngleClose.click();assert.equal(returnedToLog,1);assert.equal(els.labLogPanel.hidden,false);
-els.logPolarizationBtn.click();els.polarizationPanel.events.cancel[0]({preventDefault(){}});assert.equal(savedLogDrafts,2);assert.equal(returnedToLog,2);assert.equal(els.polarizationPanel.open,false);
-els.labLogPanel.hidden=true;win.PolarizationRecordUI.open(selected.pbs);els.polAngleClose.click();assert.equal(returnedToLog,2);assert.equal(els.labLogPanel.hidden,true);
-console.log('PASS angle dialog close and Escape return to canvas or refresh the originating log without stale drafts');
+win.PolarizationRecordUI.open(selected.pbs);els.polAngleClose.click();assert.equal(returnedToLog,0);assert.equal(els.labLogPanel.hidden,true);
+console.log('PASS angle dialog close and Escape return to the canvas without stale drafts');
 
 // Extrema records must reach the live trace (and the inspector) without moving devices.
 const angleRecord=(id,maxAngle=45,minAngle=0)=>({version:1,id,ids:{laser:'L',polarizer:'P',hwp:'H',pbs:'B'},names:{},polarizerAngle:0,hwpMaxAngle:maxAngle,hwpMinAngle:minAngle,note:''});
