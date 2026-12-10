@@ -32,3 +32,19 @@ for(const style of ['studio','paper']){
  assert.equal(v.componentName({...nd,catalog:undefined}),'ND · OD 2\n工作波段未录入');
 }
 console.log('PASS live filter specifications, explicit unknown ND ranges, compact multiline labels and dense-layout avoidance at multiple zooms in studio/paper views');
+const shg=component('shg','material',200);shg.params={...defs.material.defaults,nonlinear:'shg',interaction:'transmit',thickness:.5,transmission:95};
+const src=component('src','laser',50);src.params={...src.params,polarization:90};
+const shgScene={version:8,showRays:true,boards:[{id:'b',x:0,y:0,cols:20,rows:14,spacing:25}],components:[src,shg,component('end','detector',350)]};
+const shgTrace=O.trace(shgScene,defs);
+assert.ok(shgTrace.segments.some(r=>r.beam.wavelength===400),'SHG 400 nm must be traced');
+assert.ok(shgTrace.segments.some(r=>r.beam.wavelength===800),'fundamental 800 nm must be traced');
+const hiddenView=new BenchView(canvas,{animate:false});hiddenView.resize(1000,700);hiddenView.polarization=false;hiddenView.showWavelengths=false;
+hiddenView.setScene(shgScene,shgTrace,new Set());
+assert.ok(hiddenView.items.some(i=>i.id?.kind==='ray'),'visible rays render by default');
+hiddenView.hiddenWavelengths=new Set(['400']);hiddenView.setScene(shgScene,shgTrace,new Set());
+const drawnIds=new Set(hiddenView.items.filter(i=>i.id?.kind==='ray').map(i=>i.id.id));
+assert.ok(drawnIds.size>0);
+for(const id of drawnIds){const r=shgTrace.segments.find(x=>x.id===id);assert.notEqual(Math.round(r.beam.wavelength*10)/10,400,'hidden 400 nm must not be projected')}
+assert.ok(hiddenView.rays.some(r=>Math.round(r.beam.wavelength*10)/10===400),'hidden rays stay in the physical trace');
+assert.equal(hiddenView.wavelengthVisible(800),true);assert.equal(hiddenView.wavelengthVisible(400),false);
+console.log('PASS wavelength visibility filtering keeps the trace intact and hides only matching rays');

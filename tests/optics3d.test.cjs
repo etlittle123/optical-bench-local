@@ -20,4 +20,10 @@ test('camera projection and fixed-height drag are inverse',()=>{const view=new B
 test('camera motion never changes physical polarization',()=>{const s=state([c('s','laser',100,100),c('m','mirror',300,100,100,0,-45)]),r=O.trace(s,defs),before=JSON.stringify(r),view=new BenchView({getContext:()=>({})});view.setScene(s,r,new Set());view.camera.az=33;view.camera.el=71;view.prepare();assert.equal(JSON.stringify(r),before)});
 test('saved V8 roundtrip is lossless for geometry and polarization',()=>{const s=state([c('s','laser',100,100,130,16,10,0,{ellipticity:20})]),loaded=O.migrate(JSON.parse(JSON.stringify(s)),defs);assert.deepEqual(O.trace(s,defs),O.trace(loaded,defs))});
 test('optical element picks take precedence over crossing beam',()=>{const s=state([c('s','laser',100,100),c('w','hwp',200,100)]),view=new BenchView({getContext:()=>({})});view.setScene(s,O.trace(s,defs),new Set());const hit=view.pick(view.project([200,100,100]));assert.equal(hit.kind,'component');assert.equal(hit.id,'w')});
+test('delay stage drawing follows the incoming beam instead of component yaw',()=>{
+ const s=state([c('s','laser',600,250,100,180),c('stage','delay',350,250,100,0,0,0,{travel:10,returnOffset:25})]),view=new BenchView({getContext:()=>({})});
+ view.setScene(s,O.trace(s,defs),new Set());const g=view.delayGeometry(s.components[1]);
+ approx(g.d[0],-1);approx(g.origin[0],350);approx(g.origin[1],250);approx(g.m1[0],315);approx(g.m2[0],315);approx(g.m2[1],275);
+});
+test('unlit delay stage falls back to its normal axis',()=>{const s=state([c('stage','delay',350,250,100,0,0,0,{travel:10,returnOffset:25})]),view=new BenchView({getContext:()=>({})});view.setScene(s,O.trace(s,defs),new Set());const g=view.delayGeometry(s.components[0]);approx(g.d[0],1);approx(g.m1[0],385);approx(g.side[1],1)});
 console.log(`${passed} checks passed.`);

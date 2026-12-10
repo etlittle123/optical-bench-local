@@ -60,8 +60,13 @@
       <div id="statusBar" class="status-bar"><span class="status-dot"></span><span id="statusText">左键拖器件 · Alt 拖动旋转 · Ctrl 拖动平移</span><span id="zoomText">100%</span></div>
       <div class="view-tools">
         <div class="view-group"><button data-view="iso" title="快捷键 1">立体</button><button data-view="top" title="快捷键 2">俯视</button><button data-view="front" title="快捷键 3">正视</button><button data-view="side" title="快捷键 4">侧视</button><button id="fitBtn" title="快捷键 F">适应画面</button></div>
-        <div class="view-group"><button id="orbitBtn" title="启用后左键拖动旋转视角，再次点击或按 Esc 退出">旋转视角</button><button id="polBtn" class="active">偏振</button><button id="animateBtn" class="active">暂停偏振</button><button id="boardVisBtn" class="active" title="显示或隐藏平台，不改变光路">平台</button><button id="namesBtn" class="active">器件名</button><button id="waveBtn" class="active">波长</button><button id="labelsBtn" class="active" title="平台尺寸与焦点距离">辅助标签</button></div>
+        <div class="view-group"><button id="orbitBtn" title="启用后左键拖动旋转视角，再次点击或按 Esc 退出">旋转视角</button><button id="polBtn" class="active">偏振</button><button id="animateBtn" class="active">暂停偏振</button><button id="boardVisBtn" class="active" title="显示或隐藏平台，不改变光路">平台</button><button id="namesBtn" class="active">器件名</button><button id="waveBtn" class="active">波长</button><button id="waveFilterBtn" title="选择哪些波长的光显示在光路图中" aria-controls="waveFilterPanel" aria-expanded="false">波长筛选</button><button id="labelsBtn" class="active" title="平台尺寸与焦点距离">辅助标签</button></div>
         <div class="view-group"><button id="snapBtn" class="active">孔位吸附</button><button id="moveZBtn">移动 Z</button><button id="moveBoardBtn">移动平台</button></div>
+      </div>
+      <div id="waveFilterPanel" class="wave-filter-panel" hidden>
+        <div class="wave-filter-head"><strong>可见波长</strong><small id="waveVisCount">无光束</small></div>
+        <div id="wavelengthList" class="wavelength-list"><p class="wave-empty">当前光路没有光束。</p></div>
+        <button id="waveShowAll" class="wide-btn" disabled>全部显示</button>
       </div>
       <div id="workspace" class="workspace" tabindex="0" aria-label="光路编辑画布">
         <canvas id="canvas3d" tabindex="0" aria-label="三维光学平台。旋转视角模式下左键拖动，或 Alt 拖动旋转；Ctrl 拖动平移；1 到 4 切换视角。"></canvas>
