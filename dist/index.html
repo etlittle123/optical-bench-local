@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="本地运行的三维光学平台、空间光线追迹和偏振可视化工作台" />
-  <title>Optical Bench 3D · 三维光路工作台</title>
+  <title>Optical Bench 3D V15 · 三维光路工作台</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a111e'/%3E%3Cpath d='M8 42h18l10-20 8 20h12' fill='none' stroke='%234fd1c5' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='22' r='5' fill='%23ffb454'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
   <style>.workspace{overflow:scroll!important;scrollbar-color:#415673 #0a111c;scrollbar-width:auto}#canvas{min-width:100%;min-height:100%;flex:none}.rotation-stem{stroke:#ffb454;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}.rotation-handle{fill:#101a29;stroke:#ffb454;stroke-width:2;cursor:crosshair}.aperture-edge{stroke:#6d819b;stroke-width:1;stroke-dasharray:2 2;pointer-events:none}.warning-text{fill:#ffb454;font-size:10px;text-anchor:middle;pointer-events:none}.beam-envelope{opacity:.13;pointer-events:none}.beam-envelope.clipped{opacity:.25;stroke:#ffb454;stroke-width:.7;stroke-dasharray:3 2}.selection-box{fill:#4fd1c51c;stroke:#4fd1c5;stroke-width:1.3;stroke-dasharray:5 3;pointer-events:none}.multi-selected{fill:none;stroke:#ffb454;stroke-width:2;pointer-events:none}.focus-marker{fill:#07101b;stroke:#fff;stroke-width:1.6}.focus-marker.virtual{stroke:#ffb454;stroke-dasharray:2 2}.focus-label{fill:#dce8f7;font-size:9px;text-anchor:middle;pointer-events:none}.delay-diagram path{fill:none;stroke:#8ee9df;stroke-width:2;stroke-linecap:round;pointer-events:none}.scan-chart{display:block;width:100%;height:84px;margin-top:6px}.scan-chart path{stroke:#33445c;fill:none}.scan-chart polyline{stroke:#4fd1c5;stroke-width:2;fill:none}</style>
@@ -12,7 +12,11 @@
   <link rel="stylesheet" href="light.css" /><link rel="stylesheet" href="experiment.css" />
   <link rel="stylesheet" href="lablog.css" /><link rel="stylesheet" href="data-workbench.css" />
 <link rel="stylesheet" href="catalog.css">
+<<<<<<< Updated upstream
   <link rel="stylesheet" href="polarization.css">
+=======
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
 </head>
 <body>
   <header class="topbar">
@@ -31,15 +35,59 @@
       <button id="saveBtn" class="tool-btn">保存</button>
       <button id="exportBtn" class="tool-btn">导出 JSON</button>
       <label class="tool-btn file-label">导入<input id="importInput" type="file" accept="application/json" /></label>
+=======
+  <link rel="stylesheet" href="polarization.css">
+  <link rel="stylesheet" href="v15.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#215bea"/><path d="M3 22H13L21 11H31M8 18L17 26M17 7L26 15" fill="none" stroke="white" stroke-width="2.3"/></svg><strong>Optical Bench <em>V15</em></strong></div>
+    <nav aria-label="工作区"><button id="designBtn">光路搭建</button><button id="experimentBtn">实验流程</button><button id="dataWorkbenchBtn">数据分析</button><button id="labLogBtn">实验记录</button></nav>
+    <div class="files">
+      <select id="sheetSelect" aria-label="当前实验"></select><span id="saveState" role="status"></span>
+      <button id="saveBtn" title="保存到本机浏览器 (Ctrl+S)">保存</button>
+      <details id="fileMenu"><summary>文件</summary><div class="popup">
+        <button id="newSheet">新建实验</button>
+        <button id="demoBtn">在新实验打开折叠光路</button>
+        <button id="restoreSaved">恢复手动存档</button>
+        <button id="exportBtn">导出工程 JSON</button>
+        <label class="file-label">导入工程 JSON<input id="importInput" type="file" accept="application/json"></label>
+      </div></details>
+>>>>>>> Stashed changes
     </div>
   </header>
-
+  <div class="editbar" role="toolbar" aria-label="搭建工具">
+    <button id="toggleLeft" title="器件栏" aria-label="器件栏"></button>
+    <button id="undoBtn" title="撤销 Ctrl+Z" disabled>撤销</button>
+    <button id="redoBtn" title="重做 Ctrl+Y" disabled>重做</button><span class="divider"></span>
+    <button id="pickBtn" title="选择和移动 (V)">选择</button>
+    <button id="orbitBtn" title="拖动旋转视角，也可以按住 Alt 拖动">环视</button>
+    <button id="handlesBtn" title="显示或隐藏单个器件的操作手柄 (G)">手柄</button>
+    <button id="rotateBtn" title="偏振片和波片调 Roll，其他器件调 Yaw (R)">旋转 5°</button>
+    <button id="copyBtn" title="复制选中器件 Ctrl+D">复制</button>
+    <button id="deleteBtn" title="删除选中对象 Del" class="danger">删除</button><span class="divider"></span>
+    <button id="measureBtn" title="依次选择起点和终点 (M)">测量路径</button>
+    <button id="alignBtn" title="依次选择两个光阑 (A)">双光阑对准</button>
+    <div class="spacer"></div>
+    <button id="rayToggleBtn" class="active" title="开启或停用光线计算 (B)">自动追迹</button>
+    <details id="snapMenu"><summary>吸附</summary><div class="popup">
+      <button id="snapBtn" class="active">孔位吸附</button><button id="beamSnap">光轴吸附</button>
+      <button id="moveZBtn">仅移动 Z</button><button id="moveBoardBtn">移动平台</button>
+    </div></details>
+    <button id="waveFilterBtn" aria-controls="waveFilterPanel" aria-expanded="false">显示设置</button>
+    <button id="toggleRight" title="属性栏" aria-label="属性栏"></button>
+  </div>
   <main class="app-shell">
     <aside class="sidebar left-panel">
       <section>
-        <div class="section-title"><span>器件库</span><small>点击选择型号</small></div>
+        <div class="lib-header">
+          <div class="segments"><button id="libTab" class="active">器件库</button><button id="sceneTab">场景</button></div>
+          <input type="search" placeholder="搜索器件或型号" id="libSearch" aria-label="搜索器件或型号">
+        </div>
+        <div id="sceneTree" hidden></div><div id="libraryBody">
+        <div id="skuResults"></div>
         <div id="componentLibrary" class="component-library"></div>
-        <button id="componentPackBtn" class="wide-btn">＋ 添加器件模组</button>
+        <button id="componentPackBtn" class="wide-btn">＋ 添加器件模组</button></div>
       </section>
       <section>
         <div class="section-title"><span>光学平台</span></div>
@@ -57,28 +105,53 @@
     </aside>
 
     <section class="workspace-wrap">
+<<<<<<< Updated upstream
       <div id="statusBar" class="status-bar"><span class="status-dot"></span><span id="statusText">左键拖器件 · Alt 拖动旋转 · Ctrl 拖动平移</span><span id="zoomText">100%</span></div>
       <div class="view-tools">
         <div class="view-group"><button data-view="iso" title="快捷键 1">立体</button><button data-view="top" title="快捷键 2">俯视</button><button data-view="front" title="快捷键 3">正视</button><button data-view="side" title="快捷键 4">侧视</button><button id="fitBtn" title="快捷键 F">适应画面</button></div>
         <div class="view-group"><button id="orbitBtn" title="启用后左键拖动旋转视角，再次点击或按 Esc 退出">旋转视角</button><button id="polBtn" class="active">偏振</button><button id="animateBtn" class="active">暂停偏振</button><button id="boardVisBtn" class="active" title="显示或隐藏平台，不改变光路">平台</button><button id="namesBtn" class="active">器件名</button><button id="waveBtn" class="active">波长</button><button id="waveFilterBtn" title="选择哪些波长的光显示在光路图中" aria-controls="waveFilterPanel" aria-expanded="false">波长筛选</button><button id="labelsBtn" class="active" title="平台尺寸与焦点距离">辅助标签</button></div>
         <div class="view-group"><button id="snapBtn" class="active">孔位吸附</button><button id="moveZBtn">移动 Z</button><button id="moveBoardBtn">移动平台</button></div>
       </div>
+<<<<<<< Updated upstream
       <div id="waveFilterPanel" class="wave-filter-panel" hidden>
+=======
+=======
+      <div class="canvas-nav">
+        <svg id="cube" viewBox="0 0 88 82" aria-label="视角导航，拖动旋转">
+          <g data-view="top" role="button" tabindex="0"><path d="M44 3 81 22 44 41 7 22Z"/><text x="44" y="26">上</text></g>
+          <g data-view="front" role="button" tabindex="0"><path d="M7 22 44 41 44 79 7 60Z"/><text x="26" y="54">前</text></g>
+          <g data-view="side" role="button" tabindex="0"><path d="M44 41 81 22 81 60 44 79Z"/><text x="63" y="54">右</text></g>
+        </svg>
+        <div><button data-view="iso" title="立体 (1)">立体</button><button id="fitBtn" title="适应画面 (F)">适应</button></div>
+      </div>
+      <div id="waveFilterPanel" class="wave-filter-panel" hidden>
+        <div class="segments"><button data-preset="build">搭建</button><button data-preset="inspect">分析</button><button data-preset="present">展示</button></div>
+        <div class="display-options">
+          <button id="boardVisBtn">平台</button><button id="namesBtn">器件名</button>
+          <button id="waveBtn">波长</button><button id="labelsBtn">辅助标签</button>
+          <button id="polBtn">偏振</button><button id="animateBtn">暂停偏振</button>
+        </div>
+        <label>标签样式 <select id="labelStyle"><option value="short">简写</option><option value="detail">详细规格</option><option value="name">自定义名称</option></select></label>
+>>>>>>> Stashed changes
         <div class="wave-filter-head"><strong>可见波长</strong><small id="waveVisCount">无光束</small></div>
         <div id="wavelengthList" class="wavelength-list"><p class="wave-empty">当前光路没有光束。</p></div>
         <button id="waveShowAll" class="wide-btn" disabled>全部显示</button>
       </div>
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
       <div id="workspace" class="workspace" tabindex="0" aria-label="光路编辑画布">
         <canvas id="canvas3d" tabindex="0" aria-label="三维光学平台。旋转视角模式下左键拖动，或 Alt 拖动旋转；Ctrl 拖动平移；1 到 4 切换视角。"></canvas>
         <div id="tooltip" class="beam-tooltip" role="tooltip"></div>
       </div>
-      <div class="canvas-help">「旋转视角」＋左键 / Alt 拖动：旋转 · Ctrl 拖动：平移 · 滚轮：缩放 · Shift 拖动：框选</div>
+      <div id="statusBar" class="status-bar"><span class="status-dot"></span><span id="statusText">拖动器件 · Alt 环视 · Ctrl 平移 · Shift 框选</span><span id="zoomText">100%</span><span id="snapState"></span></div>
     </section>
 
     <aside class="sidebar right-panel">
       <section>
         <div class="section-title"><span>属性</span><small id="selectionType">未选择</small></div>
-        <div id="emptyInspector" class="empty-state">点击立体器件编辑 XYZ 和朝向。点击光束查看偏振横截面。<button id="demoBtn" class="wide-btn">载入三维折叠光路示例</button></div>
+        <div id="emptyInspector" class="empty-state">从左侧拖入器件，或点击器件选择型号。选中光束可查看偏振横截面。</div>
         <div id="inspector" class="inspector hidden"></div>
       </section>
       <section>
@@ -102,7 +175,7 @@
   <section id="experimentPanel" hidden aria-label="实验流程编辑器">
     <div class="exp-heading"><div><strong>实验流程</strong><small>快照 → 动作 → 测量</small></div><button id="expClose" title="运行后请先重置，再关闭面板">关闭</button></div>
     <div class="exp-content">
-      <div class="exp-actions"><button id="expCapture">捕获当前为初始状态</button><button id="expExample">载入 HWP ×1 / POL ×2 示例</button></div>
+      <div class="exp-actions"><button id="expCapture">捕获当前光路</button><button id="expExample">新建联动示例</button></div>
       <p id="expSnapshot" class="exp-note"></p>
       <fieldset id="expEditor">
         <div class="exp-meta">
@@ -111,13 +184,13 @@
           <label>波长下限 / nm<input id="expMin" type="number" value="200"></label>
           <label>波长上限 / nm<input id="expMax" type="number" value="3500"></label>
         </div>
-        <div class="exp-actions"><select id="expAction" aria-label="新步骤类型"><option value="scan">扫描 / 联动扫描</option><option value="set">设定参数</option><option value="wait">等待</option><option value="measure">测量</option></select><button id="expAdd">＋ 添加步骤</button></div>
+        <div class="exp-actions"><select id="expAction" aria-label="新步骤类型"><option value="scan">扫描 / 联动扫描</option><option value="hwp">半波片扫描</option><option value="analyzer">检偏器扫描</option><option value="parallel">平行联动 · 1∶2</option><option value="perpendicular">垂直联动 · 1∶2</option><option value="delay">延时台扫描</option><option value="set">设定参数</option><option value="wait">等待</option><option value="measure">测量</option></select><button id="expAdd">＋ 添加步骤</button></div>
         <div id="expSteps" class="exp-steps"></div>
       </fieldset>
       <p class="exp-note">扫描与设定动作都会读取 PD。波长窗口仅筛选模拟读数，不会插入真实滤光片。等待仅控制流程时间，不模拟锁相放大器或探测器的稳定过程。运行中锁定搭建；重置后可编辑。</p>
       <div class="exp-actions"><select id="expMetric" aria-label="曲线纵轴"><option value="powerMw">PD 功率 / mW</option><option value="voltageV">估算电压 / V</option><option value="currentMa">光电流 / mA</option></select><button id="expCsv">导出结果 CSV</button><button id="expExport">导出流程 JSON</button></div>
-      <div id="expPlot"></div><div id="expReadout"></div>
     </div>
+    <div class="exp-monitor"><div id="expPlot"></div><div id="expReadout"></div></div>
     <div class="exp-footer"><div class="exp-actions"><button id="expPlay" class="primary">▶ 播放</button><button id="expPause">暂停</button><button id="expStep">单步 / 单点</button><button id="expReset">重置</button><select id="expSpeed" aria-label="播放速度"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><span id="expProgress"></span></div><div id="expStatus" role="status" aria-live="polite">先捕获光路，再添加实验步骤。</div></div>
   </section>
 
@@ -125,15 +198,58 @@
     <header class="log-head"><strong>实验数据与日志</strong><div><button id="logMarkdown" class="primary">导出为 Markdown 笔记</button> <button id="logClose">关闭</button></div></header>
     <p id="logStatus" role="status" aria-live="polite"></p><div class="log-content"><section>
       <div id="logSheets" class="experiment-tabs" role="tablist" aria-label="实验记录 Sheets"></div><h3>实验记录</h3><div class="log-grid">
+<<<<<<< Updated upstream
       <label>标题<input id="log_title"></label><label>日期<input id="log_date" type="date"></label></div>
       <p class="log-note">只保留标题、日期与数据分析。导出的 Markdown 笔记包含标题、日期、光路图和数据分析图。</p>
     </section><section><h3>数据分析</h3><p>在数据表中导入或粘贴数据，编辑数据名称和单元格，再选择折线图、散点图或极坐标图，设置公式拟合。</p><button id="logWorkbenchBtn">打开数据表与绘图</button><p id="logDataSummary"></p><div id="logAnalysisPreview"></div><p class="log-note">按总数据量限制为 10 MB / 200,000 单元格；表格分页显示。两三行横向数据可一键转置。</p></section></div>
+=======
+<<<<<<< Updated upstream
+      <label>标题<input id="log_title"></label><label>日期<input id="log_date" type="date"></label>
+      <label>记录人<input id="log_author"></label><label>数据性质<select id="logKind"><option>实测数据（用户声明）</option><option>模拟数据</option><option>合成演示数据</option><option>未声明</option></select></label>
+      <label class="log-wide">实验目的<textarea id="log_purpose" rows="3"></textarea></label>
+      <label class="log-wide">仪器与采集设置<textarea id="log_settings" rows="3" placeholder="例如：积分时间、增益、样品、环境条件"></textarea></label>
+      <label class="log-wide">观察与后续计划<textarea id="log_notes" rows="4"></textarea></label></div>
+      <p class="log-note">日志仅包含实验目的与设置、当前模拟光路、预设动作和导入数据与曲线。录制动作会标为“仅模拟器流程，非硬件执行记录”。导出后可在浏览器中打印成 PDF。</p>
+      <details><summary>照片重建来源与待确认参数</summary><pre id="logPhoto"></pre></details>
+    </section><section><h3>数据分析</h3><p>导入横向或纵向 TXT，编辑数据名称和单元格，再选择折线图、散点图或极坐标图，设置公式拟合。</p><button id="logWorkbenchBtn">打开数据表与绘图</button><p id="logDataSummary"></p><div id="logAnalysisPreview"></div><p class="log-note">不再限制 100 列。按总数据量限制为 10 MB / 200,000 单元格；表格分页显示。两三行横向数据可一键转置。</p></section>
+    <section id="logProgram"><h3>模拟器录制动作</h3><button id="recordActionBtn">● 返回光路，录制扫描动作</button><p class="log-note">选择器件 → 设置位移或旋转轴 → 起点、步长、终点 → 可选同步联动。程序框依次执行，可上移、下移或删除。模拟运行不代表真实实验已经执行。</p></section>
+    <section id="logLegacyData" hidden><h3>导入 TXT / CSV / TSV</h3>
+      <div class="log-actions"><input id="logFile" type="file" accept=".txt,.csv,.tsv"><button id="logExample">合成数据示例</button><button id="logClear">移除数据</button></div>
+      <p id="logFilename"></p><div class="log-grid">
+      <label>文件编码<select id="logEncoding"><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option></select></label>
+      <label>分隔符<select id="logDelimiter"><option value="auto">自动识别</option><option value="comma">逗号</option><option value="tab">Tab</option><option value="semicolon">分号</option><option value="space">空白</option></select></label>
+      <label>跳过开头行数<input id="logSkip" type="number" value="0" min="0" step="1"></label>
+      <label><span><input id="logHeader" type="checkbox" checked> 首行为表头</span><span><input id="logDecimal" type="checkbox"> 逗号作小数点</span></label>
+      <label>X 列<select id="logX"></select></label><label>Y 列<select id="logY"></select></label>
+      <label>X 乘数<input id="logXScale" type="number" value="1" step="any"></label><label>Y 乘数<input id="logYScale" type="number" value="1" step="any"></label>
+      <label>X 名称与单位<input id="logXLabel" value="X"></label><label>Y 名称与单位<input id="logYLabel" value="Y"></label></div>
+      <div class="log-actions"><button id="logSaveMap">保存列映射</button><label>读取列映射<input id="logLoadMap" type="file" accept=".json"></label></div>
+      <div id="logPreview"></div><div id="logChart"></div>
+      <p class="log-note">最多 10 MB、200,000 单元格。空值和非数值不会当成零；被排除的行会保留在日志中。原始数据随设计 JSON 保存。</p>
+    </section></div>
+=======
+      <label>标题<input id="log_title"></label><label>日期<input id="log_date" type="date"></label></div>
+      <p class="log-note">导出的 Markdown 笔记包含标题、日期、光路图、主图和已选的附加极坐标图。</p>
+    </section><section><h3>数据分析</h3><p>在数据表中导入或粘贴数据，编辑数据名称和单元格，再选择折线图、散点图或极坐标图，设置公式拟合。</p><button id="logWorkbenchBtn">打开数据分析</button><p id="logDataSummary"></p><div id="logAnalysisPreview"></div><p class="log-note">按总数据量限制为 10 MB / 200,000 单元格；表格分页显示。两三行横向数据可一键转置。</p></section></div>
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
   </section>
   <script src="components.js"></script>
   <script src="catalog-core.js"></script><script src="catalog-data.js"></script><script src="engine3d.js"></script>
   <script src="view3d.js"></script>
   <script src="sheets.js"></script><script src="app8.js"></script><script src="experiment.js"></script><script src="experiment-ui.js"></script>
+<<<<<<< Updated upstream
   <script src="data-workbench.js"></script><script src="polarization-records.js"></script><script src="lablog.js"></script><script src="lablog-ui.js"></script>
   <script src="data-workbench-ui.js"></script><script src="component-packs.js"></script><script src="catalog-ui.js"></script><script src="polarization-ui.js"></script>
+=======
+<<<<<<< Updated upstream
+  <script src="data-workbench.js"></script><script src="lablog.js"></script><script src="notion-export.js"></script><script src="experiment-archive.js"></script><script src="lablog-ui.js"></script><script src="data-workbench-ui.js"></script><script src="record-ui.js"></script><script src="component-packs.js"></script><script src="catalog-ui.js"></script>
+=======
+  <script src="data-workbench.js"></script><script src="polarization-records.js"></script><script src="lablog.js"></script><script src="lablog-ui.js"></script>
+  <script src="data-workbench-ui.js"></script><script src="component-packs.js"></script><script src="catalog-ui.js"></script><script src="polarization-ui.js"></script>
+  <script src="v15.js"></script>
+  <script src="handles.js"></script>
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 </body>
 </html>

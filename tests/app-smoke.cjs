@@ -63,7 +63,7 @@ for(const type of ['hwp','polarizer','qwp']){
  app.addComponent(type);const before=app.exportDesign().components.at(-1);
  for(const fn of win.events.keydown)fn({key:'r',target:new Element()});
  const after=app.exportDesign().components.at(-1);
- assert.equal(after.yaw,before.yaw+(type==='qwp'?0:5));assert.equal(after.roll,before.roll+(type==='qwp'?5:0));
+ assert.equal(after.yaw,before.yaw);assert.equal(after.roll,before.roll+5);
  els.undoBtn.click();assert.equal(app.exportDesign().components.at(-1).yaw,before.yaw);
 }
 app.addComponent('material',{name:'石英样品',params:{interaction:'both',transmission:50,reflectivity:50}});
@@ -83,6 +83,15 @@ assert.equal(els.catalogResults.children.length,4);
 els.catalogQuery.value='LA4148-AB';els.catalogQuery.oninput({type:'input'});assert.equal(els.catalogResults.children.length,1);
 els.catalogResults.children[0].click();els.catalogAdd.click();assert.ok(app.exportDesign().components.at(-1).catalog);assert.equal(els.catalogPanel.open,false);
 card('偏振片').click();assert.equal(els.catalogType.value,'polarizer');els.genericAdd.click();assert.equal(app.exportDesign().components.at(-1).type,'polarizer');
+<<<<<<< Updated upstream
+=======
+<<<<<<< Updated upstream
+card('材料').click();const count=app.exportDesign().components.length;els.materialCancel.click();assert.equal(app.exportDesign().components.length,count);
+card('材料').click();els.materialName.value='测试玻璃';els.materialMode.value='both';els.materialForm.onsubmit({preventDefault(){}});
+assert.equal(app.exportDesign().components.at(-1).name,'测试玻璃');assert.equal(app.exportDesign().components.at(-1).params.interaction,'both');assert.equal(els.materialPanel.open,false);
+console.log('PASS library dialogs, type filter, catalog placement, generic fallback, material cancellation and creation');
+=======
+>>>>>>> Stashed changes
 card('材料').click();assert.equal(els.catalogType.value,'material');assert.equal(els.catalogResults.children.length,3);const count=app.exportDesign().components.length;els.catalogClose.click();assert.equal(app.exportDesign().components.length,count);
 card('材料').click();els.genericAdd.click();const mat=app.exportDesign().components.at(-1);assert.equal(mat.type,'material');assert.equal(mat.params.nonlinear,'none');assert.equal(els.catalogPanel.open,false);
 card('材料').click();els.catalogQuery.value='11-166';els.catalogQuery.oninput({type:'input'});assert.equal(els.catalogResults.children.length,1);els.catalogResults.children[0].click();els.catalogAdd.click();const bbo=app.exportDesign().components.at(-1);assert.equal(bbo.type,'material');assert.equal(bbo.params.nonlinear,'shg');assert.equal(bbo.params.phaseMatchAngle,29.2);
@@ -150,3 +159,47 @@ app.addComponent('hwp');const addedHwp=app.exportDesign().components.at(-1);
 app.setLabLog({meta:{},data:null,polarizationAngles:[{...angleRecord('a2'),ids:{...angleRecord('a2').ids,hwp:addedHwp.id},hwpMaxAngle:30,hwpMinAngle:10}]});
 assert.ok(els.inspector.innerHTML.includes('目标反射'),els.inspector.innerHTML);assert.ok(els.inspector.innerHTML.includes('scan-chart'));
 console.log('PASS extrema records drive the live trace after saving, removal restores ideal physics, and the HWP inspector previews the calibrated split');
+<<<<<<< Updated upstream
+=======
+
+// V15: examples must not replace the active sheet. Check disk snapshots separately
+// from the undo stack because changes to the notebook survive geometry edits.
+vm.runInContext(fs.readFileSync(__dirname+'/../dist/sheets.js','utf8'),context);
+Object.assign(context,win);
+context.localStorage.removeItem=k=>local.delete(k);
+const manualKey='optical-bench-design-v8',draftKey='optical-bench-v15-draft';
+app.setLabLog({meta:{title:'Original',date:'2026-01-02'},data:{raw:'0 1\n1 2'}});
+els.saveBtn.click();
+const checkpoint=local.get(manualKey);
+els.demoBtn.click();
+let book=app.exportDesign().experimentBook;
+assert.equal(book.sheets.length,2);
+assert.equal(book.sheets[0].scene.labLog.meta.title,'Original');
+assert.equal(book.sheets[0].scene.labLog.data.raw,'0 1\n1 2');
+assert.equal(book.sheets[1].scene.components.length,10);
+els.expExample.click();
+book=app.exportDesign().experimentBook;
+assert.equal(book.sheets.length,3);
+assert.equal(book.sheets[0].scene.labLog.meta.title,'Original');
+els.expAction.value='perpendicular';els.expAdd.click();
+const linked=app.exportDesign().experiment.steps.at(-1);
+assert.equal(linked.offset,90);assert.equal(linked.ratio,2);
+assert.equal(linked.key,'roll');assert.equal(linked.secondKey,'roll');
+app.editor.save(true);
+assert.equal(local.get(manualKey),checkpoint);
+assert.equal(JSON.parse(local.get(draftKey)).experimentBook.sheets.length,3);
+app.switchSheet(book.sheets[0].id);
+assert.equal(app.exportDesign().labLog.meta.title,'Original');
+app.addComponent('mirror');app.editor.duplicate();
+const copied=app.exportDesign().components.slice(-2);
+assert.notEqual(copied[0].id,copied[1].id);
+assert.equal(copied[1].x-copied[0].x,app.exportDesign().boards[0].spacing);
+app.setLabLog({meta:{title:'Edited'}});
+els.undoBtn.click();
+assert.equal(app.exportDesign().labLog.meta.title,'Edited');
+app.editor.restore();assert.equal(app.exportDesign().labLog.meta.title,'Original');
+els.undoBtn.click();assert.equal(app.exportDesign().labLog.meta.title,'Edited');
+els.saveBtn.click();assert.equal(local.has(draftKey),false);
+console.log('PASS V15 example isolation, linked template, independent draft, checkpoint recovery, duplicate and notebook-aware undo');
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes

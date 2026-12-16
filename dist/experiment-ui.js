@@ -7,16 +7,16 @@ function error(e){$('expStatus').textContent=e.message||String(e)}
 function persist(){app.setExperiment(clone(plan))}
 function lock(on){document.querySelector('.app-shell').inert=on;document.querySelector('.topbar').inert=on;window.experimentLocked=on;$('expEditor').disabled=on;$('expCapture').disabled=on;$('expExample').disabled=on}
 function controls(){
- $('expClose').disabled=!!runner;$('expPlay').disabled=running||!!runner?.done;$('expPause').disabled=!running;$('expStep').disabled=running||!!runner?.done;
+ $('expReset').disabled=!runner;$('expClose').disabled=!!runner;$('expPlay').disabled=running||!!runner?.done;$('expPause').disabled=!running;$('expStep').disabled=running||!!runner?.done;
  $('expProgress').textContent=runner?runner.index+' / '+runner.events.length+' 动作 · '+runner.rows.length+' 测量点':'尚未运行';
  $('expCsv').disabled=!runner?.rows.length;
 }
 function stopTimer(){if(timer!==null)clearTimeout(timer);timer=null}
 function pause(){if(running){remaining=Math.max(0,deadline-Date.now());stopTimer();running=false;error('已暂停；继续或单步，重置后可编辑')}controls()}
 function discard(){stopTimer();running=false;runner=null;remaining=0;lock(false);controls();draw()}
-function reset(){stopTimer();running=false;remaining=0;if(plan.snapshot)app.applyExperimentState(plan.snapshot);runner=null;lock(false);controls();draw();error('已恢复初始快照，可编辑后重新运行')}
+function reset(){if(!runner)return;stopTimer();running=false;remaining=0;if(plan.snapshot)app.applyExperimentState(plan.snapshot);runner=null;lock(false);persist();controls();draw();error('已恢复初始快照，可编辑后重新运行')}
 function capture(){discard();plan.snapshot=C.cleanSnapshot(app.exportDesign());if(!plan.snapshot.components.some(c=>c.id===plan.detectorId&&c.type==='detector'))plan.detectorId=plan.snapshot.components.find(c=>c.type==='detector')?.id||'';persist();render();error('已捕获当前光路为初始状态')}
-function prepare(){if(runner)return;persist();runner=new C.Runner(plan,s=>O.trace(s,OPTICAL_COMPONENTS));app.applyExperimentState(runner.state);lock(true)}
+function prepare(){if(runner)return;persist();window.BenchUI?.flush();runner=new C.Runner(plan,s=>O.trace(s,OPTICAL_COMPONENTS));app.applyExperimentState(runner.state);lock(true)}
 function advance(){
  try{prepare();const result=runner.next();if(!result)return;app.applyExperimentState(result.state);selected=result.event.step;
   error((result.done?'完成 · ':'运行 · ')+result.event.title+(result.row?' · '+result.row.powerMw.toPrecision(4)+' mW':' · 等待步骤')+(result.row?.overload?' · PD 超量程':'')+(result.trace.warnings.length?' · '+result.trace.warnings.join('；'):''));
@@ -50,6 +50,19 @@ function render(){
  controls();
 }
 function add(type){if(!plan.snapshot){error('请先捕获初始状态');return}if(plan.steps.length>=200){error('最多 200 个步骤');return}
+ if(['hwp','analyzer','parallel','perpendicular','delay'].includes(type)){
+   const linked=['parallel','perpendicular'].includes(type),axis=type==='analyzer'?'polarizer':type==='delay'?'delay':'hwp';
+   const main=components().find(c=>c.type===axis),analyzer=components().findLast(c=>c.type==='polarizer');
+   if(!main||linked&&!analyzer){error('初始快照缺少所需器件，请添加并重新捕获');return}
+   const travel=axis==='delay',start=travel?main.params.scanStart:main.roll;
+   const note={hwp:'半波片扫描',analyzer:'检偏器扫描',parallel:'平行联动',perpendicular:'垂直联动',delay:'延时扫描 / mm'}[type];
+   plan.steps.push({type:'scan',note,target:main.id,key:travel?'params.travel':'roll',start,
+     end:travel?main.params.scanEnd:start+180,increment:travel?main.params.scanStep:1,linked,
+     secondTarget:analyzer?.id||main.id,secondKey:'roll',offset:(analyzer?.roll||0)+(type==='perpendicular'?90:0),ratio:2,dwellMs:100});
+   persist();render();
+   error(linked?'假设快照中两轴已标定为平行零位。垂直模板的检偏器另加 90°。请核对器件及起始角。':'已添加扫描，请核对目标器件、起止值和步长。');
+   return
+ }
  const c=components().find(c=>c.type==='hwp')||components()[0],second=components().find(c=>c.type==='polarizer')||c;
  plan.steps.push({type,note:{set:'调整参数',scan:'角度扫描',measure:'读取 PD',wait:'等待'}[type],target:c?.id,key:'roll',value:0,start:0,end:90,increment:1,linked:false,secondTarget:second?.id,secondKey:'roll',offset:0,ratio:2,dwellMs:100});persist();render();
 }
@@ -60,12 +73,22 @@ function draw(){
  const last=rows.at(-1);$('expReadout').textContent=last?'PD '+last.powerMw.toPrecision(5)+' mW · '+last.voltageV.toPrecision(4)+' V · '+last.rayCount+' 光束 · 到达时间 '+(last.arrivalMinPs===null?'无命中':last.arrivalMinPs.toFixed(3)+'–'+last.arrivalMaxPs.toFixed(3)+' ps'):'等待测量数据';
 }
 function example(){
- discard();const base=C.cleanSnapshot(app.exportDesign()),defs=OPTICAL_COMPONENTS;
+ discard();if(window.SheetCore)app.newSheet();const base=C.cleanSnapshot(app.exportDesign()),defs=OPTICAL_COMPONENTS;
+ base.display={};delete base.view3d;
  const c=(id,type,x,params={},roll=0)=>({id,type,name:id,x,y:200,z:100,yaw:0,pitch:0,roll,params:{...defs[type].defaults,...params}});
+<<<<<<< Updated upstream
  base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','material',250,{nonlinear:'shg',aperture:10,thickness:0.5,transmission:95,phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
+=======
+<<<<<<< Updated upstream
+ base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','bbo',250,{phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
+>>>>>>> Stashed changes
  base.showRays=true;app.importDesign({...base,labLog:app.exportDesign().labLog,experimentBook:app.exportDesign().experimentBook});
+=======
+ base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','material',250,{nonlinear:'shg',aperture:10,thickness:0.5,transmission:95,phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
+ base.showRays=true;const design=app.exportDesign();if(window.SheetCore)design.labLog.meta.title='BBO 联动示例';app.importDesign({...base,labLog:design.labLog,experimentBook:design.experimentBook});
+>>>>>>> Stashed changes
  plan={version:1,title:'BBO · HWP 1° / Analyzer 2°',snapshot:base,detectorId:'PD1',minNm:390,maxNm:410,steps:[{type:'scan',note:'HWP 0→90°，Analyzer 0→180°；读取 400 nm 信号',target:'HWP1',key:'roll',start:0,end:90,increment:1,linked:true,secondTarget:'POL1',secondKey:'roll',offset:0,ratio:2,dwellMs:100}]};
- persist();render();draw();error('示例已载入。0.01 mW 输入用于低转换模型演示，不代表实验室设定；可撤销光路更换。');
+ persist();render();draw();error('示例已载入。0.01 mW 输入用于低转换模型演示，不代表实验室设定。');
 }
 function open(){if(!runner)plan=app.exportDesign().experiment||plan;$('experimentPanel').hidden=false;render();draw()}
  $('experimentBtn').onclick=open;$('expClose').onclick=()=>{pause();$('experimentPanel').hidden=true;if(runner)error('暂停中；打开实验流程继续或重置')};
