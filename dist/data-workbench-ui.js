@@ -68,15 +68,7 @@ function drawChannels(){
 $('shgPreview').ontoggle=drawChannels;
 function drawPlot(){try{const s=points();plotSvg=C.plot(s.points,wb.config,wb.fitResult);$('dwPlotArea').innerHTML=plotSvg;const extra=wb.config.showPolar&&wb.config.kind!=='polar';$('dwPolarArea').hidden=!extra;$('dwSavePolar').hidden=!extra;$('dwPolarArea').innerHTML=extra?'<h3>Polar plot · 极坐标图</h3>'+C.plot(s.points,{...wb.config,kind:'polar'},wb.fitResult):'';$('dwPointCount').textContent='有效 '+s.points.length+' 点；排除 '+s.rejected.length+' 行。'+(s.rejected.length?'排除行：'+s.rejected.slice(0,10).map(r=>r.row).join(', ')+'。':'')+(wb.config.kind==='polar'?'负半径数据请核对物理含义。':'按工作表顺序连线。');}catch(e){plotSvg='';$('dwPlotArea').innerHTML='';$('dwPolarArea').innerHTML='';$('dwSavePolar').hidden=true;$('dwPointCount').textContent=e.message}drawChannels()}
 function showFit(){const f=wb.fitResult;$('dwFitResult').textContent=f?('公式：'+(f.equation||wb.config.expression)+'\n'+Object.entries(f.params||{}).map(([k,v])=>k+' = '+Number(v).toPrecision(7)).join('\n')+'\nR² = '+String(f.r2)+'\nRMSE = '+String(f.RMSE??f.rmse)+'\n迭代：'+f.iterations+' · '+(f.converged?'达到数值收敛条件':'未收敛，请调整初值')+'\n'+(f.warning||f.warnings?.join('\n')||'')):''}
-<<<<<<< Updated upstream
-function save(){readConfig();wb.dataKind=$('dwDataKind').value;try{wb.config.initial=JSON.parse($('dwInitial').value)}catch{}const log=clone(app.exportDesign().labLog||{meta:{title:'实验日志',date:new Date().toLocaleDateString('sv-SE')},data:null});log.workbench=clone(wb);
-=======
-<<<<<<< Updated upstream
-function save(){readConfig();wb.dataKind=$('dwDataKind').value;try{wb.config.initial=JSON.parse($('dwInitial').value)}catch{}const log=clone(app.exportDesign().labLog||{meta:{title:'实验日志',date:new Date().toLocaleDateString('sv-SE'),author:'',purpose:'',settings:'',notes:''}});log.workbench=clone(wb);
-=======
 function save(quiet=false){readConfig();wb.dataKind=$('dwDataKind').value;try{wb.config.initial=JSON.parse($('dwInitial').value)}catch{}const log=clone(app.exportDesign().labLog||{meta:{title:'实验日志',date:new Date().toLocaleDateString('sv-SE')},data:null});log.workbench=clone(wb);
->>>>>>> Stashed changes
->>>>>>> Stashed changes
  const hasData=wb.grid.rows.some(r=>r.some(v=>String(v).trim()));if(hasData){log.data={filename:(wb.source?.filename||'worksheet')+' · 编辑后',raw:C.serializeGrid(wb.grid.headers,wb.grid.rows),kind:wb.dataKind||'未声明',importedAt:wb.source?.importedAt||new Date().toISOString(),parser:{delimiter:'tab',header:true,skip:0,decimalComma:false},mapping:{x:wb.config.x,y:wb.config.y,xScale:wb.config.xScale,yScale:wb.config.yScale,xLabel:wb.config.xLabel,yLabel:wb.config.yLabel},encoding:'utf-8'};}else log.data=null;
  app.setLabLog(log);if(!quiet)status('工作表和图形已写入当前实验。顶部“保存”可更新本机手动存档。');window.dispatchEvent(new CustomEvent('workbench-saved'));return log;}
 let session=0;

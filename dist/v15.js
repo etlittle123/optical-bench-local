@@ -177,22 +177,7 @@
         labels:preset==='inspect',polarization:preset==='inspect',labelStyle:preset==='inspect'?'detail':'short'});
     };
   }
-  const cube=$('cube');
-  let orbit, dragged=false;
-  cube.addEventListener('pointerdown',e=>{
-    orbit={x:e.clientX,y:e.clientY,...view.camera};dragged=false;
-    e.target.setPointerCapture(e.pointerId);
-  });
-  cube.addEventListener('pointermove',e=>{
-    if(!orbit)return;
-    const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;
-    if(!dragged&&Math.hypot(dx,dy)<3)return;
-    dragged=true;view.camera.az=orbit.az-dx;view.camera.el=Optics3D.clamp(orbit.el+dy,0,90);view.dirty=true;
-  });
-  cube.onpointerup=cube.onpointercancel=()=>orbit=null;
-  cube.addEventListener('click',e=>{if(dragged){e.stopPropagation();dragged=false}},true);
-  cube.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('[data-view]')?.onclick()}};
-
+  window.installViewDial(view,document);
 
   const groups=[
     ['光源与反射',['laser','mirror','beamsplitter','dichroic']],

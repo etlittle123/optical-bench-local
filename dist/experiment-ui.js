@@ -76,17 +76,8 @@ function example(){
  discard();if(window.SheetCore)app.newSheet();const base=C.cleanSnapshot(app.exportDesign()),defs=OPTICAL_COMPONENTS;
  base.display={};delete base.view3d;
  const c=(id,type,x,params={},roll=0)=>({id,type,name:id,x,y:200,z:100,yaw:0,pitch:0,roll,params:{...defs[type].defaults,...params}});
-<<<<<<< Updated upstream
- base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','material',250,{nonlinear:'shg',aperture:10,thickness:0.5,transmission:95,phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
-=======
-<<<<<<< Updated upstream
- base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','bbo',250,{phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
->>>>>>> Stashed changes
- base.showRays=true;app.importDesign({...base,labLog:app.exportDesign().labLog,experimentBook:app.exportDesign().experimentBook});
-=======
  base.components=[c('LD1','laser',100,{power:.01,polarization:90}),c('HWP1','hwp',175),c('BBO1','material',250,{nonlinear:'shg',aperture:10,thickness:0.5,transmission:95,phaseMatchAngle:O.bboCut(800)}),c('SP1','spectralFilter',325,{filterType:'shortpass',cutoffWavelength:775}),c('POL1','polarizer',400),c('PD1','detector',500)];
  base.showRays=true;const design=app.exportDesign();if(window.SheetCore)design.labLog.meta.title='BBO 联动示例';app.importDesign({...base,labLog:design.labLog,experimentBook:design.experimentBook});
->>>>>>> Stashed changes
  plan={version:1,title:'BBO · HWP 1° / Analyzer 2°',snapshot:base,detectorId:'PD1',minNm:390,maxNm:410,steps:[{type:'scan',note:'HWP 0→90°，Analyzer 0→180°；读取 400 nm 信号',target:'HWP1',key:'roll',start:0,end:90,increment:1,linked:true,secondTarget:'POL1',secondKey:'roll',offset:0,ratio:2,dwellMs:100}]};
  persist();render();draw();error('示例已载入。0.01 mW 输入用于低转换模型演示，不代表实验室设定。');
 }
